@@ -65,19 +65,6 @@ dialog{border:1px solid var(--line);border-radius:13px;width:min(530px,calc(100%
 }
 
 .client-main { max-width:1450px; }
-.nav-link[href="#/cliente/farmacia"] { color:#dcf1d4; background:#245640; }
-.nav-link[href="#/cliente/farmacia"][aria-current="page"] { background:#345e46; }
-.client-bento { display:grid; gap:14px; margin-bottom:15px; }
-.client-pet .panel-body > * + * { margin-top:6px; }
-.client-pet .pet-photo { height:180px; object-position:center 45%; }
-.portal-shortcuts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
-.pharmacy-banner { display:grid; overflow:hidden; border-radius:15px; margin-bottom:24px; background:var(--forest); color:white; }
-.pharmacy-banner > div:first-child { padding:clamp(21px,4vw,42px); align-self:center; }
-.pharmacy-banner h2 { font-size:clamp(28px,4vw,44px); max-width:17ch; }
-.pharmacy-banner p { margin:10px 0 17px; color:#d4e5d4; }
-.pharmacy-banner .btn { background:var(--lime); border-color:var(--lime); color:var(--forest); }
-.banner-photo { min-height:155px; position:relative; background:#a3bdc2; }
-.banner-photo .packshot { position:absolute; inset:0; height:100%; }
 .client-section-heading { display:flex; align-items:center; justify-content:space-between; gap:9px; flex-wrap:wrap; margin-bottom:12px; }
 .product-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:13px; margin-bottom:18px; }
 .product-card { min-width:0; display:flex; flex-direction:column; background:white; border:1px solid var(--line); border-radius:13px; overflow:hidden; }
@@ -135,10 +122,7 @@ dialog{border:1px solid var(--line);border-radius:13px;width:min(530px,calc(100%
   .product-grid.product-list { grid-template-columns:1fr; }
 }
 @media (min-width:761px) {
-  .client-bento, .product-detail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
-  .pharmacy-banner { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
-  .client-pet { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-  .client-pet .pet-photo { height:100%; max-height:220px; min-height:190px; }
+  .product-detail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
   .product-gallery .product-art,.product-gallery .product-image { height:calc(100% - 25px); }
 }
 @media (min-width:1030px) { .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }

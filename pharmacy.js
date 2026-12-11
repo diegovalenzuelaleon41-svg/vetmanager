@@ -33,16 +33,19 @@ const productGrid = (items,mode='') => items.length
   ? `<div class="product-grid ${mode}">${items.map(productCard).join('')}</div>`
   : emptyRoleList('No hay productos publicados que coincidan con esta selección.');
 
-function clientHome() {
-  const pet = portalPets()[0];
-  const upcoming = portalAppointments().filter((item) => item.date >= demo.today && item.status !== 'Cancelada');
-  const next = upcoming.find((item) => item.patient === pet.id);
-  return head('Hola, Camila','Todo lo que Luna necesita, en un solo lugar.',action('appointment-new','Solicitar cita','plus','primary')+link('mis-citas','Próximas atenciones'))
-    + `<div class="client-bento"><article class="panel client-pet">${petPhoto(pet)}${body(`<h2>${pet.name}</h2><p>${pet.species} · ${pet.age}</p><p>${next ? 'Próxima atención el '+date(next.date)+' · '+next.time : 'Sin atenciones próximas'}</p>${action('patient|'+pet.id,'Ver perfil','chevron')}`)}</article>
-      ${panel('Próximas citas',body(upcoming.slice(0,3).map(appointmentSummary).join('') || emptyRoleList('Por ahora no tienes citas próximas.')),link('mis-citas','Ver agenda'))}</div>
-      <nav class="portal-shortcuts" aria-label="Accesos rápidos">${action('appointment-new','Solicitar cita','calendar')}${link(pharmacyPath,'Explorar farmacia')}${link(prescriptionsPath,'Ver indicaciones')}${link('mis-presupuestos','Ver presupuestos')}${link('ayuda','Contactar a la clínica')}</nav>
-      <section class="pharmacy-banner"><div><h2>Tu farmacia veterinaria, ahora más transparente</h2><p>Consulta los productos de nuestra clínica, sus precios y disponibilidad.</p>${link(pharmacyPath,'Explorar catálogo')}</div><div class="banner-photo">${packshot('bottle','Envase veterinario ficticio')}</div></section>
-      <section aria-labelledby="catalog-preview"><div class="client-section-heading"><h2 id="catalog-preview">Catálogo de la clínica</h2><div class="actions">${catalogPriceFilter()}${link(pharmacyPath,'Ver catálogo completo')}</div></div>${productGrid(publicItems().filter(matchesPriceFilter).slice(0,4))}</section>`;
+function clientDashboardData() {
+  const pets = portalPets();
+  const appointments = portalAppointments()
+    .filter((item) => item.date >= demo.today && item.status !== 'Cancelada')
+    .map((item) => ({ ...item, petName: patient(item.patient).name, vetName: demo.staff[item.vet].name }));
+  return {
+    firstName: portalOwner().name.split(/\s+/)[0],
+    pets,
+    selectedPetId: selectedPortalPet(pets)?.id,
+    appointments,
+    pharmacyPath,
+    catalogHtml: `<section aria-labelledby="catalog-preview"><div class="client-section-heading"><h2 id="catalog-preview">Catálogo de la clínica</h2><div class="actions">${catalogPriceFilter()}${link(pharmacyPath,'Ver catálogo completo')}</div></div>${productGrid(publicItems().filter(matchesPriceFilter).slice(0,4))}</section>`,
+  };
 }
 
 layouts[pharmacyPath] = () => {
@@ -77,11 +80,11 @@ function publicProductDetail() {
 
 const portalDocuments = () => demo.prescriptions.filter((entry) => portalPets().some((pet) => pet.id === entry.patient));
 layouts[prescriptionsPath] = () => head('Mis recetas e indicaciones','Documentos ficticios compartidos por tu equipo veterinario.')
-  + `<div class="cards">${portalDocuments().map((entry) => panel(entry.title,body(`<p><strong>${patient(entry.patient).name}</strong> · ${demo.staff[entry.vet].name}</p><p>Emitido el ${date(entry.date)}</p><div class="actions">${action('pharmacy-document|'+entry.id,'Ver documento','file')}${link('ayuda','Consultar a la clínica')}</div>`),pill(entry.status,'good'))).join('')}</div>`;
+  + `<div class="cards">${portalDocuments().map((entry) => panel(entry.title,body(`<p><strong>${esc(patient(entry.patient).name)}</strong> · ${demo.staff[entry.vet].name}</p><p>Emitido el ${date(entry.date)}</p><div class="actions">${action('pharmacy-document|'+entry.id,'Ver documento','file')}${link('ayuda','Consultar a la clínica')}</div>`),pill(entry.status,'good'))).join('')}</div>`;
 layouts['mis-registros'] = () => head('Historial clínico autorizado','Consulta los registros ficticios asociados a tus mascotas.')
-  + panel('Registros compartidos',body(portalPets().map((pet) => listRow('file',pet.name,date(pet.seen),icon('chevron'),`patient|${pet.id}|Historial clínico`)).join('')));
+  + panel('Registros compartidos',body(portalPets().map((pet) => listRow('file',esc(pet.name),date(pet.seen),icon('chevron'),`patient|${pet.id}|Historial clínico`)).join('')));
 layouts['mis-controles'] = () => head('Vacunas y controles','Revisa las vacunas registradas y las próximas atenciones.')
-  + panel('Mis mascotas',body(portalPets().map((pet) => listRow('medical',pet.name,'Próximo control · '+date(pet.next),icon('chevron'),`patient|${pet.id}|Vacunas`)).join('')),link('mis-citas','Ver citas'));
+  + panel('Mis mascotas',body(portalPets().map((pet) => listRow('medical',esc(pet.name),'Próximo control · '+date(pet.next),icon('chevron'),`patient|${pet.id}|Vacunas`)).join('')),link('mis-citas','Ver citas'));
 layouts['mis-notificaciones'] = () => head('Notificaciones','Revisa las novedades de tu portal.')
   + panel('Actividad reciente',body(portalAppointments().slice(-3).map(appointmentSummary).join('') || emptyRoleList('Aún no tienes novedades.')));
 layouts.ayuda = () => head('Ayuda y contacto','Consulta con la clínica sobre citas, documentos y productos.')

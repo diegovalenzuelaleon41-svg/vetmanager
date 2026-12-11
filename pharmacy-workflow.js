@@ -253,7 +253,7 @@ screens['pharmacy-document'] = (id) => {
   const entry = state.role === 'Cliente' && portalDocuments().find((item) => item.id === id);
   if (!entry) return;
   const visible = publicItems().find((item) => item.id === entry.product);
-  show(entry.title,details([['Mascota',patient(entry.patient).name],['Profesional',demo.staff[entry.vet].name],['Fecha de emisión',date(entry.date)],['Estado',entry.status]])
+  show(entry.title,details([['Mascota',esc(patient(entry.patient).name)],['Profesional',demo.staff[entry.vet].name],['Fecha de emisión',date(entry.date)],['Estado',entry.status]])
     + '<p class="notice">Documento ficticio para mostrar cómo la clínica comparte información con el propietario.</p>'
     + (visible ? `<p>Producto asociado por el profesional</p>${publicLink(visible.id,'Consultar ficha del producto')}` : '')
     + link('ayuda','Contactar a la clínica'),true);

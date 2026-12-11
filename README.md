@@ -4,7 +4,15 @@ Maqueta académica de una clínica veterinaria chilena. Las fichas clínicas, ci
 
 ## Cómo abrir la demostración
 
-Abre `index.html` en un navegador moderno. La entrega usa HTML, CSS y JavaScript nativos. Puedes llevar el directorio a otro equipo manteniendo juntos los archivos. Las fotografías ilustrativas se cargan desde Unsplash y muestran un icono alternativo si fallan.
+Abre `index.html` en un navegador moderno. El portal de clientes usa React, Tailwind CSS y Lucide. Los demás roles usan HTML, CSS y JavaScript nativos. Los archivos compilados de `dist/` permiten abrir la demo directamente y deben acompañar a `index.html`. Las fotografías ilustrativas se cargan desde Unsplash y muestran un icono alternativo si fallan.
+
+Puedes registrar una cuenta local de prueba e iniciar sesión con correo y contraseña. Las cuentas se guardan en el navegador con un verificador de contraseña, y la recuperación solo se simula. El acceso rápido a la demo sigue disponible para recorrer los perfiles ficticios. La sesión se recuerda en la pestaña.
+
+Para recompilar el portal tras editar `portal.jsx` o `portal.css`, ejecuta `npm ci` y luego `npm run build` desde el directorio del proyecto.
+
+En el rol **Cliente**, usa los avatares de Luna y Oliva para cambiar de mascota. Puedes añadir una desde el inicio del portal o desde **Mis mascotas**. Las altas y las fotos de la demostración quedan en la pestaña hasta recargarla.
+
+Abre `index.html#vista-portal` para recorrer la vista de referencia del dashboard. Las tarjetas muestran los datos de la maqueta y el menú lleva al portal de clientes de la demo.
 
 ## Recorrido para la presentación
 

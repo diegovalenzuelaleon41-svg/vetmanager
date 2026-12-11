@@ -20,12 +20,13 @@ function roleNavigation() {
 const emptyRoleList = (text) => `<p class="empty">${text}</p>`;
 const pendingAgenda = () => demo.appointments.filter((item) => item.date >= demo.today && item.status === 'Pendiente')
   .sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
-const portalOwner = () => owner('u1');
+const portalOwner = () => owner(state.account?.id || 'u1');
 const portalPets = () => demo.patients.filter((item) => item.owner === portalOwner().id);
+const selectedPortalPet = (pets = portalPets()) => pets.find((pet) => pet.id === state.portalPetId) || pets[0];
 const portalAppointments = () => demo.appointments.filter((item) => portalPets().some((pet) => pet.id === item.patient))
   .sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
-const portalSales = () => demo.sales.filter((item) => item.customer === portalOwner().name);
-const appointmentSummary = (item) => listRow('calendar',`${patient(item.patient).name} · ${item.service}`,`${date(item.date)} · ${item.time} · ${demo.staff[item.vet].name}`,status(item.status),`appointment|${item.id}`);
+const portalSales = () => state.account ? [] : demo.sales.filter((item) => item.customer === portalOwner().name);
+const appointmentSummary = (item) => listRow('calendar',`${esc(patient(item.patient).name)} · ${item.service}`,`${date(item.date)} · ${item.time} · ${demo.staff[item.vet].name}`,status(item.status),`appointment|${item.id}`);
 const demoDate = () => `<span class="date">Jueves, ${date(demo.today)}</span>`;
 const dashboards = {
   Veterinario() {
@@ -35,7 +36,7 @@ const dashboards = {
       + `<div class="grid">${panel('Agenda de mi turno',body(agenda.map(agendaRow).join('') || emptyRoleList('No tienes citas programadas hoy.')),'','priority')}
       ${panel('Preparar consultas',body(agenda.map((item) => {
         const pet = patient(item.patient);
-        return listRow('file',pet.name,`${item.service} · Último registro el ${date(pet.seen)}`,icon('chevron'),`patient|${pet.id}|Historial clínico`);
+        return listRow('file',esc(pet.name),`${item.service} · Último registro el ${date(pet.seen)}`,icon('chevron'),`patient|${pet.id}|Historial clínico`);
       }).join('') || emptyRoleList('Las fichas de tus próximas citas aparecerán aquí.')),link('fichas','Ver fichas'))}</div>`;
   },
   Recepcionista() {
@@ -45,12 +46,9 @@ const dashboards = {
       + `<div class="grid">${panel('Confirmaciones pendientes',body(pending.map(appointmentSummary).join('') || emptyRoleList('No hay reservas pendientes de confirmación.')),'','priority')}
       ${panel('Agenda de atención',body(dayAgenda().map(agendaRow).join('') || emptyRoleList('No hay reservas para hoy.')),link('calendario','Abrir agenda'))}</div>`
       + panel('Gestión de clientes',body(`<div class="actions">${link('clientes','Buscar propietario')}${link('pacientes','Buscar paciente')}${link('ventas','Ver ventas y pagos')}</div>`));
-  },
-  Cliente() {
-    return clientHome();
   }
 };
-layouts['mis-mascotas'] = () => head('Mis mascotas','Consulta el perfil y los controles de tus mascotas.')
-  + `<div class="cards">${portalPets().map((item) => `<article class="panel">${petPhoto(item)}${body(`<h2>${item.name}</h2><p>${item.species} · ${item.age}</p>${details([['Última consulta',date(item.seen)],['Próximo control',date(item.next)]])}${action(`patient|${item.id}`,'Ver perfil','chevron')}`)}</article>`).join('')}</div>`;
+layouts['mis-mascotas'] = () => head('Mis mascotas','Consulta el perfil y los controles de tus mascotas.',action('pet-new','Añadir mascota','plus','primary'))
+  + (`<div class="cards">${portalPets().map((item) => `<article class="panel">${petPhoto(item)}${body(`<h2>${esc(item.name)}</h2><p>${esc(item.species)} · ${item.age}</p>${details([['Última consulta',date(item.seen)],['Próximo control',date(item.next)]])}${action(`patient|${item.id}`,'Ver perfil','chevron')}`)}</article>`).join('') || emptyRoleList('Añade tu primera mascota para consultar su perfil aquí.')}</div>`);
 layouts['mis-citas'] = () => head('Mis citas','Solicita una cita y revisa si la clínica la ha confirmado.',action('appointment-new','Solicitar cita','plus','primary'))
   + panel('Reservas',body(portalAppointments().map(appointmentSummary).join('') || emptyRoleList('Todavía no tienes reservas en la muestra.')));

@@ -36,7 +36,8 @@ const demo = {
     { id:'v1', name:'Luna', species:'Canina', age:'4 años', weightKg:12, owner:'u1', seen:'2026-11-19', next:'2026-12-10', photo:'https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=550&q=75', note:'Control preventivo. Familia refiere actividad habitual.' },
     { id:'v2', name:'Milo', species:'Felina', age:'2 años', owner:'u2', seen:'2026-11-28', next:'2026-12-10', photo:'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=550&q=75', note:'Seguimiento nutricional de demostración.' },
     { id:'v3', name:'Bruno', species:'Canina', age:'7 años', owner:'u3', seen:'2026-12-02', next:'2026-12-10', photo:'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=550&q=75', note:'Evaluación general registrada en la ficha de ejemplo.' },
-    { id:'v4', name:'Nina', species:'Felina', age:'3 años', owner:'u4', seen:'2026-11-14', next:'2026-12-11', photo:'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=550&q=75', note:'Control anual de demostración.' }
+    { id:'v4', name:'Nina', species:'Felina', age:'3 años', owner:'u4', seen:'2026-11-14', next:'2026-12-11', photo:'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=550&q=75', note:'Control anual de demostración.' },
+    { id:'v5', name:'Oliva', species:'Felina', breed:'Mestiza', age:'2 años', owner:'u1', photo:'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=550&q=75' }
   ],
   staff: [
     { name:'Dra. Valentina Silva', role:'Veterinaria', hours:'Lun a vie · 09:00–14:00' },
@@ -48,7 +49,8 @@ const demo = {
     { id:'a2', patient:'v2', vet:0, service:'Vacuna', date:'2026-12-10', time:'11:00', status:'Pendiente' },
     { id:'a3', patient:'v3', vet:1, service:'Consulta', date:'2026-12-10', time:'15:30', status:'Confirmada' },
     { id:'a4', patient:'v4', vet:0, service:'Consulta', date:'2026-12-11', time:'10:00', status:'Confirmada' },
-    { id:'a5', patient:'v1', vet:1, service:'Vacuna', date:'2026-12-11', time:'13:30', status:'Pendiente' }
+    { id:'a5', patient:'v1', vet:1, service:'Vacuna', date:'2026-12-11', time:'13:30', status:'Pendiente' },
+    { id:'a6', patient:'v5', vet:1, service:'Vacuna', date:'2026-12-12', time:'15:30', status:'Pendiente' }
   ],
   movements: [
     {product:'p3', date:'2026-12-04', qty:36, reason:'Recepción OC-0047'},

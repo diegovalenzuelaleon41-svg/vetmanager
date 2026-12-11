@@ -32,7 +32,15 @@ const nav = [
   ['Sistema',[['personal','Personal','users'],['configuracion','Configuración','settings']]]
 ];
 const roles = ['Administrador','Veterinario','Recepcionista','Cliente','Proveedor'];
-const state = {role:roles[0], collapsed:false, mobile:false, filters:{}, tab:{}, date:demo.today, read:false};
+const demoSessionKey = 'vetmanager-demo-role';
+let savedRole;
+try { savedRole = sessionStorage.getItem(demoSessionKey); } catch { /* El acceso también funciona en memoria. */ }
+const activeAccount = restoreLocalAccount();
+useLocalPortalOwner(activeAccount);
+const signedIn = Boolean(activeAccount) || roles.includes(savedRole);
+const initialRole = activeAccount || new URLSearchParams(location.search).get('rol') === 'cliente' ? 'Cliente' : roles.includes(savedRole) ? savedRole : 'Cliente';
+const state = {role:initialRole, account:activeAccount, signedIn, entryDestination:'inicio', collapsed:false, mobile:false, filters:{}, tab:{}, date:demo.today, read:false, portalPetId:null};
+const mobileNavigation = matchMedia('(max-width: 760px)');
 const layouts = {};
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const date = (iso) => iso ? iso.split('-').reverse().join('/') : 'Sin fecha';
@@ -42,7 +50,7 @@ const get = (collection,id) => demo[collection].find((item) => item.id === id);
 const product = (id) => get('products',id);
 const provider = (id) => get('providers',id).name;
 const patient = (id) => get('patients',id);
-const owner = (id) => get('clients',id);
+const owner = (id) => get('clients',id) || localPortalOwners.get(id);
 const route = () => location.hash.slice(1) || 'inicio';
 const action = (key,label,glyph='',style='') => `<button type="button" class="btn ${style}" data-action="${key}">${glyph ? icon(glyph) : ''}${label}</button>`;
 const iconButton = (key,label,glyph) => `<button type="button" class="icon-btn quiet" title="${label}" aria-label="${label}" data-action="${key}">${icon(glyph)}</button>`;
@@ -80,7 +88,7 @@ const pendingPrices = () => demo.changes.filter((item) => item.status === 'Pendi
 const openOrders = () => demo.orders.filter((item) => item.status !== 'Recibida');
 const dayAgenda = () => demo.appointments.filter((item) => item.date === demo.today && item.status !== 'Cancelada').sort((a,b) => a.time.localeCompare(b.time));
 const chart = () => `<div class="chart" aria-label="Ingresos simulados de julio a diciembre">${demo.revenue.map((value,i) => `<div class="bar" style="height:${Math.round(value/Math.max(...demo.revenue)*100)}%" title="${clp(value)}" aria-label="${clp(value)}">${['Jul','Ago','Sep','Oct','Nov','Dic'][i]}</div>`).join('')}</div>`;
-const agendaRow = (item) => listRow('calendar',`${item.time} · ${patient(item.patient).name}`,`${item.service} · ${demo.staff[item.vet].name}`,status(item.status),`appointment|${item.id}`);
+const agendaRow = (item) => listRow('calendar',`${item.time} · ${esc(patient(item.patient).name)}`,`${item.service} · ${demo.staff[item.vet].name}`,status(item.status),`appointment|${item.id}`);
 
 const priorityQueue = () => {
   const entries = [
@@ -107,14 +115,45 @@ layouts.inicio = () => head('Panel general','Revisa qué necesita atención hoy 
 
 function render() {
   const current = route();
-  if (['login','registro','recuperar'].includes(current)) {
-    app.innerHTML = auth(current);
+  if (current === 'vista-portal') {
+    window.vetClientPortal.renderReference(app, (destination) => {
+      if (state.signedIn) openRole('Cliente',destination);
+      else {
+        state.role = 'Cliente';
+        location.hash = destination;
+      }
+    });
+    return;
+  }
+  const accessPage = ['login','registro','recuperar'].includes(current);
+  if (accessPage || !state.signedIn) {
+    if (!accessPage) state.entryDestination = current;
+    window.vetClientPortal.unmount();
+    app.innerHTML = auth(accessPage ? current : 'login');
     return;
   }
   const navigation = roleNavigation();
   const pages = navigation.flatMap((group) => group[1]);
   const pharmacyDetail = state.role === 'Cliente' && current.startsWith('/cliente/farmacia/producto/');
   const item = pages.find(([path]) => path === (pharmacyDetail ? '/cliente/farmacia' : current)) || pages[0];
+  if (state.role === 'Cliente') {
+    const account = portalOwner();
+    window.vetClientPortal.render(app, {
+      current: item[0],
+      title: item[1],
+      navigation,
+      read: state.read,
+      collapsed: state.collapsed,
+      mobileOpen: mobileNavigation.matches && state.mobile,
+      smallScreen: mobileNavigation.matches,
+      initials: account.name.split(/\s+/).slice(0, 2).map((name) => name[0]).join(''),
+      profileLabel: state.account ? 'Mi cuenta' : 'Cambiar rol de demostración',
+      dashboard: item[0] === 'inicio' ? clientDashboardData() : null,
+      pageHtml: item[0] === 'inicio' ? '' : (pharmacyDetail ? publicProductDetail : layouts[item[0]])(),
+    });
+    return;
+  }
+  window.vetClientPortal.unmount();
   const counts = state.role === 'Administrador' ? {inventario:lowStock().length,precios:pendingPrices().length} : {};
   const dashboard = item[0] === 'inicio' && dashboards[state.role];
   app.innerHTML = `<div class="shell ${state.collapsed ? 'collapsed' : ''} ${state.mobile ? 'mobile-open' : ''}">
@@ -122,6 +161,6 @@ function render() {
     <aside class="sidebar" id="sidebar"><a class="brand" href="#inicio"><span class="brand-mark">${icon('paw')}</span><span class="brand-name">VetManager</span></a>
     <nav aria-label="Navegación principal">${navigation.map(([label,entries]) => `<section class="nav-group"><h2>${label}</h2>${entries.map(([path,title,glyph]) => `<a class="nav-link" href="#${path}" title="${title}" aria-label="${title}" ${path === item[0] ? 'aria-current="page"' : ''}>${icon(glyph)}<span class="nav-label">${title}</span>${counts[path] ? `<span class="count">${counts[path]}</span>` : ''}</a>`).join('')}</section>`).join('')}</nav>
     <div class="sidebar-footer"><a class="nav-link" href="#login" title="Acceso de demostración" aria-label="Acceso de demostración">${icon('users')}<span class="nav-label">Acceso de demostración</span></a></div></aside>
-    <div><header class="topbar"><div><button class="icon-btn quiet" data-action="sidebar" type="button" aria-label="Alternar navegación" aria-controls="sidebar" aria-expanded="${matchMedia('(max-width: 760px)').matches ? state.mobile : !state.collapsed}">${icon('menu')}</button><span class="breadcrumb">${item[1]}</span></div><div>${pill('Datos ficticios','good')}<span class="notification-trigger ${state.read ? '' : 'unread'}">${iconButton('notifications',state.read ? 'Notificaciones' : 'Notificaciones sin leer','bell')}</span><button class="btn quiet" data-action="roles" type="button" aria-label="Cambiar rol de demostración">VM <span class="role-text">${state.role}</span></button></div></header>
-    <main class="main ${state.role === 'Cliente' ? 'client-main' : ''}" id="main">${(pharmacyDetail ? publicProductDetail : dashboard || layouts[item[0]])()}</main></div></div>`;
+    <div><header class="topbar"><div><button class="icon-btn quiet" data-action="sidebar" type="button" aria-label="Alternar navegación" aria-controls="sidebar" aria-expanded="${mobileNavigation.matches ? state.mobile : !state.collapsed}">${icon('menu')}</button><span class="breadcrumb">${item[1]}</span></div><div>${pill('Datos ficticios','good')}<span class="notification-trigger ${state.read ? '' : 'unread'}">${iconButton('notifications',state.read ? 'Notificaciones' : 'Notificaciones sin leer','bell')}</span><button class="btn quiet" data-action="roles" type="button" aria-label="Cambiar rol de demostración">VM <span class="role-text">${state.role}</span></button></div></header>
+    <main class="main" id="main">${(dashboard || layouts[item[0]])()}</main></div></div>`;
 }

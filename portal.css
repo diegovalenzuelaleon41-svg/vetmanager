@@ -1,0 +1,315 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+@source "./portal.jsx";
+@source "./SpeciesSelect.jsx";
+@source "./ReferenceDashboard.jsx";
+
+@theme {
+  --color-brand-green: #245640;
+  --color-brand-cream: #f8f6ee;
+  --color-brand-forest: #142c20;
+  --color-vet-dark: #112b22;
+  --color-vet-mint: #6ee7b7;
+}
+
+.portal-shell {
+  @apply tw:bg-brand-cream;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.portal-shell h1, .portal-pet-details h3 {
+  font-family: "Lora", Georgia, serif;
+}
+
+.portal-shell h2, .portal-shell h2 + p {
+  font-family: inherit;
+}
+
+.portal-sidebar .brand { font-family: inherit; font-size: 21px; font-weight: 700; }
+.portal-sidebar .nav-group h2 { color: #c2d8c7; font-size: 12px; letter-spacing: .01em; margin-bottom: 6px; }
+.portal-sidebar .nav-link { min-height: 40px; padding: 8px 11px; margin-bottom: 2px; white-space: normal; }
+.portal-sidebar .nav-link[aria-current="page"] { color: white; font-weight: 650; box-shadow: inset 3px 0 var(--lime); }
+.portal-sidebar :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+.portal-topbar {
+  @apply tw:flex tw:items-center tw:justify-between tw:gap-2 tw:bg-white;
+  min-height: 64px;
+  padding: 8px clamp(10px, 3vw, 40px);
+  border-bottom: 1px solid var(--line);
+}
+
+.portal-breadcrumb { color: var(--muted); font-weight: 600; }
+.portal-demo { padding: 3px 8px; border-radius: 999px; background: #f0f1ef; color: #434b47; font-size: 11px; white-space: nowrap; }
+.portal-icon {
+  @apply tw:inline-grid tw:place-items-center tw:rounded-xl;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+}
+.portal-icon:hover { background: #edf4ed; }
+.portal-profile { background: #e5efe4; font-weight: 700; }
+.portal-close:hover { background: #294939; }
+.portal-close { display: none; }
+.portal-shell :where(main, header) :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.portal-shell .main { container-type: inline-size; }
+.portal-welcome { margin-bottom: 24px; }
+.portal-welcome p { margin-top: 10px; color: var(--muted); }
+.portal-request { align-self: flex-start; min-height: 44px; padding-inline: 16px; }
+.portal-summary { margin-bottom: 20px; }
+.portal-pet-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
+.portal-pet-options { display: flex; flex: 1 1 140px; gap: 4px; min-width: 0; margin: 0; padding: 5px; overflow-x: auto; list-style: none; }
+.portal-pet-options li { flex: none; }
+.portal-pet-option { display: grid; justify-items: center; gap: 4px; width: 74px; padding: 5px 3px; border: 0; border-radius: 12px; background: transparent; }
+.portal-pet-option:hover { background: #edf4ed; }
+.portal-pet-option[aria-pressed="true"] { color: var(--forest); font-weight: 700; }
+.portal-pet-option:focus-visible { outline: 2px solid var(--green); outline-offset: 0; }
+.portal-pet-avatar { display: block; width: 42px; height: 42px; object-fit: cover; border: 2px solid transparent; border-radius: 50%; }
+.portal-pet-option[aria-pressed="true"] .portal-pet-avatar { outline: 2px solid var(--green); outline-offset: 1px; }
+.portal-pet-option-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.portal-pet-avatar.portal-pet-fallback svg { width: 21px; height: 21px; }
+.portal-add-pet { min-height: 44px; }
+.portal-pet-empty .portal-add-pet { margin-top: 16px; }
+.portal-pet-context { animation: portal-pet-appear .16s ease-out; }
+.portal-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.portal-photo-field { padding: 12px; border: 1px dashed #8da397; border-radius: 10px; }
+.portal-photo-field input { width: 100%; }
+.species-trigger:focus-visible, .species-trigger[aria-expanded="true"] { outline: 2px solid var(--green); outline-offset: 2px; }
+.species-trigger[aria-invalid="true"] { border-color: #942f26; }
+.species-trigger[aria-invalid="true"]:focus-visible { outline-color: #942f26; }
+.species-search { padding-inline: 8px; border: 1px solid #ccd7cc; border-radius: 7px; color: var(--green); }
+.species-search:focus-within { outline: 2px solid var(--green); outline-offset: 1px; }
+.species-search input { width: 100%; min-width: 0; border: 0; outline: 0; }
+.species-options { max-height: min(240px, 34dvh); overscroll-behavior: contain; margin-top: 6px; }
+.species-option[data-active="true"], .species-option:hover { background: #e9f4eb; color: var(--forest); }
+.species-option[aria-selected="true"] { color: var(--green); font-weight: 650; }
+@keyframes portal-pet-appear { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.portal-card {
+  @apply tw:rounded-2xl tw:bg-white tw:transition-shadow;
+  min-width: 0;
+  border: 1px solid var(--line);
+}
+.portal-card h2, .portal-shell #catalog-preview { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.portal-shell .client-section-heading .actions,
+.portal-shell .client-section-heading select { min-width: 0; max-width: 100%; }
+.portal-pet { display: flex; flex-direction: column; }
+.portal-pet:hover { box-shadow: 0 10px 28px #142c2014; }
+.portal-pet-photo { display: block; width: 100%; height: 200px; object-fit: cover; object-position: center 42%; border-radius: 15px 15px 0 0; }
+.portal-pet-fallback { display: grid; place-items: center; background: #e5efe4; }
+.portal-pet-fallback svg { width: 46px; height: 46px; }
+.portal-pet-copy, .portal-appointments { padding: clamp(13px, 2.3cqi, 23px); }
+.portal-pet-copy { align-self: center; width: 100%; min-width: 0; }
+.portal-pet-details { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.portal-pet-details h3 { font-size: 29px; line-height: 1.1; font-weight: 500; overflow-wrap: anywhere; }
+.portal-pet-details > div, .portal-appointment-copy { min-width: 0; overflow-wrap: anywhere; }
+.portal-pet-copy p { margin-top: 6px; color: var(--muted); }
+.portal-secondary { min-height: 44px; }
+.portal-text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--green); font-weight: 650; }
+.portal-text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.portal-text-link svg { width: 15px; }
+.portal-appointment-list { list-style: none; padding: 0; margin: 4px 0 0; }
+.portal-appointment-list li + li { border-top: 1px solid #edf0ea; }
+.portal-appointment { display: grid; grid-template-columns: 53px minmax(0, 1fr) auto; align-items: center; gap: 9px; width: 100%; padding: 12px 0; border: 0; background: transparent; text-align: left; }
+.portal-appointment:hover { background: #f6f8f4; }
+.portal-appointment time, .portal-appointment-copy { display: grid; gap: 2px; font-size: 13px; }
+.portal-appointment time span { display: flex; align-items: center; gap: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.portal-appointment time svg { width: 13px; height: 13px; }
+.portal-appointment time span, .portal-appointment-copy > span, .portal-empty { color: var(--muted); }
+.portal-appointment .pill { justify-self: start; }
+.portal-empty { margin-top: 12px; }
+
+.portal-pharmacy {
+  @apply tw:rounded-2xl tw:text-white;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(115deg, #142c20, #2d5843);
+  margin-bottom: 26px;
+  padding: clamp(18px, 4cqi, 38px);
+}
+.portal-pharmacy h2 { font-size: clamp(23px, 4cqi, 35px); font-weight: 700; }
+.portal-pharmacy p { margin: 9px 0 16px; color: #e4efe5; }
+.portal-pharmacy-link { min-height: 44px; background: #edf4e4; border-color: #edf4e4; color: #142c20; }
+.portal-pharmacy-link:hover { background: #d9edcb; }
+.portal-shell .portal-pharmacy-link:focus-visible { outline-color: #edf4e4; }
+.portal-pharmacy-art { width: min(100%, 178px); aspect-ratio: 1; border-radius: 12px; background: url("../pharmacy-packshots.png") left bottom / 200% 200%; justify-self: center; }
+
+@container (min-width: 510px) {
+  .portal-pet { flex-direction: row; }
+  .portal-pet-photo { flex: none; width: 36%; height: auto; min-height: 172px; border-radius: 15px 0 0 15px; }
+  .portal-pharmacy { grid-template-columns: minmax(0, 1fr) auto; }
+  .portal-pharmacy-art { width: clamp(128px, 24cqi, 204px); }
+}
+@container (min-width: 790px) {
+  .portal-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@container (max-width: 315px) {
+  .portal-appointment { grid-template-columns: 53px minmax(0, 1fr); }
+  .portal-appointment .pill { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  .portal-breadcrumb { display: none; }
+  .portal-shell.mobile-open .portal-close { display: inline-grid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-card { transition: none; }
+  .portal-pet-context { animation: none; }
+  .reference-nav-link { transition: none; }
+}
+
+.reference-stage {
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  min-height: 100dvh;
+  padding: clamp(16px, 4.9vh, 44px) clamp(16px, 3vw, 56px) 0;
+  background: #e9ebe4;
+  color: #182d25;
+  font: 500 17px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+.reference-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+  background: url("../assets/consultorio-veterinario.jpg") center 57% / cover no-repeat;
+  filter: blur(3px);
+}
+.access-stage {
+  @apply tw:grid tw:place-items-center;
+  padding: 24px 16px;
+}
+.access-stage::before { background-position: 67% center; }
+.access-window {
+  @apply tw:w-full tw:rounded-3xl tw:shadow-2xl;
+  max-width: 440px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .75);
+  background: rgb(255 255 255 / .95);
+  backdrop-filter: blur(14px);
+}
+.access-brand {
+  @apply tw:flex tw:items-center tw:gap-3 tw:bg-vet-dark tw:text-vet-mint;
+  padding: 18px clamp(18px, 5vw, 32px);
+  font-size: 22px;
+  font-weight: 700;
+}
+.access-body { padding: clamp(18px, 5vw, 32px); }
+.access-body h1 { font-size: clamp(31px, 7vw, 42px); }
+.access-body > p { margin: 8px 0 22px; color: #526760; font-size: 15px; }
+.access-body form { font-size: 15px; }
+.access-body select, .access-body input, .access-submit { min-height: 44px; }
+.access-submit { justify-content: space-between; }
+.access-password { display: flex; align-items: stretch; gap: 6px; margin-top: 4px; }
+.access-password input { flex: 1; min-width: 0; }
+.access-password button { color: #245640; }
+.access-demo { margin-top: 20px; padding-top: 16px; border-top: 1px solid #dce9e6; }
+.access-submit:disabled { opacity: .65; cursor: wait; }
+.access-body .auth-links { color: #245640; font-size: 13px; }
+.access-body :focus-visible { outline: 2px solid #245640; outline-offset: 3px; }
+.reference-window {
+  grid-template-columns: minmax(224px, 23.15%) minmax(0, 1fr);
+  max-width: 1600px;
+  margin-inline: auto;
+  min-height: calc(100dvh - clamp(16px, 4.9vh, 44px));
+  overflow: clip;
+  background: rgb(255 255 255 / .13);
+  backdrop-filter: blur(1px);
+  border: 1px solid rgb(255 255 255 / .64);
+  box-shadow: 0 22px 64px #172d2547;
+}
+.reference-sidebar, .reference-drawer {
+  background: linear-gradient(135deg, #112b22, #10271f);
+  color: #f0f8f3;
+}
+.reference-sidebar { padding: 16px 17px 32px; }
+.reference-brand {
+  padding: 0 14px;
+  color: #91ddc0;
+  font-size: clamp(24px, 2.15vw, 33px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.35;
+}
+.reference-brand svg { width: 30px; height: 30px; }
+.reference-nav { margin-top: 34px; }
+.reference-nav section + section { margin-top: 25px; }
+.reference-nav-title {
+  margin: 0 14px 8px;
+  color: #a3cfbd;
+  font: 600 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+.reference-nav-link {
+  position: relative;
+  min-height: 46px;
+  padding: 9px 15px;
+  line-height: 1.3;
+}
+.reference-nav-link svg { width: 23px; height: 23px; color: #d1f4e6; }
+.reference-nav-link:hover, .reference-nav-link:focus-visible,
+.reference-nav:not(:hover):not(:focus-within) [data-preview-hover] { background: rgb(255 255 255 / .09); }
+.reference-nav-link:hover svg, .reference-nav-link:focus-visible svg { color: #6ee7b7; }
+.reference-nav-link[aria-current="page"] {
+  background: #587e6f;
+  color: #fff;
+}
+.reference-nav-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -17px;
+  width: 5px;
+  background: #6ee7b7;
+}
+.reference-sidebar :focus-visible, .reference-drawer :focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }
+.reference-content { display: flex; min-width: 0; flex-direction: column; }
+.reference-header {
+  min-height: 69px;
+  padding: 14px clamp(18px, 2.45vw, 36px);
+  border-bottom: 1px solid #dce9e6;
+  background: rgb(255 255 255 / .95);
+}
+.reference-header h1 {
+  color: #2a6e57;
+  text-transform: uppercase;
+  font: 750 clamp(15px, 1.42vw, 20px)/1.35 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: .015em;
+}
+.reference-header svg { color: #429b7a; }
+.reference-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.reference-summary {
+  gap: 20px;
+  padding: 21px clamp(18px, 2.45vw, 36px) 26px;
+  background: rgb(243 248 248 / .94);
+}
+.reference-card { padding: 15px 21px; border: 1px solid #eff3f2; }
+.reference-appointments { padding-block: 19px 24px; }
+.reference-appointments h2 {
+  color: #526760;
+  text-transform: uppercase;
+  font: 650 14px/1.4 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: .035em;
+}
+.reference-skeleton { margin-top: 24px; }
+.reference-skeleton span { height: 10px; width: 64%; background: #e6eeec; }
+.reference-skeleton [data-size="wide"] { width: 75%; }
+.reference-skeleton [data-size="short"] { width: 43%; }
+.reference-photo-space { min-height: 230px; flex: 1; }
+.reference-menu-button { display: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; }
+.reference-menu-button:hover { background: rgb(90 157 129 / .14); }
+.reference-menu-button:focus-visible { outline: 2px solid #2a6e57; outline-offset: 2px; }
+.reference-drawer { margin: 0; width: min(320px, 88vw); height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0 20px 20px 0; }
+.reference-drawer-content { position: relative; padding: 20px 17px 28px; }
+.reference-drawer::backdrop { background: #10271f75; }
+.reference-close { position: absolute; top: 13px; right: 10px; }
+@media (max-width: 760px) {
+  .reference-stage { padding: 12px; }
+  .reference-window { grid-template-columns: minmax(0, 1fr); min-height: calc(100dvh - 24px); }
+  .reference-sidebar { display: none; }
+  .reference-menu-button { display: inline-grid; }
+  .reference-header { padding-inline: 10px; }
+  .reference-summary { gap: 12px; padding: 12px; }
+  .reference-card { padding-inline: 14px; }
+  .reference-stage::before { background-position: 72% center; }
+}

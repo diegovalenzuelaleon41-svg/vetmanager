@@ -16,7 +16,7 @@ const nextMonth = (iso,offset) => {
 const calendarMode = () => state.tab.calendario || 'Semana';
 const slots = Array.from({length:18},(_,i) => `${String(9+Math.floor(i/2)).padStart(2,'0')}:${i%2 ? '30' : '00'}`);
 const weekday = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-const eventBlock = (item) => `<button type="button" class="event ${item.service.toLowerCase()} ${item.status.toLowerCase()}" title="${item.status} · ${demo.staff[item.vet].name}" data-action="appointment|${item.id}">${item.time} ${patient(item.patient).name}<br>${item.service} · ${item.status}</button>`;
+const eventBlock = (item) => `<button type="button" class="event ${item.service.toLowerCase()} ${item.status.toLowerCase()}" title="${item.status} · ${demo.staff[item.vet].name}" data-action="appointment|${item.id}">${item.time} ${esc(patient(item.patient).name)}<br>${item.service} · ${item.status}</button>`;
 const inVetShift = (iso,time,vet) => {
   const day = new Date(`${iso}T12:00:00`).getDay();
   return day >= 1 && day <= 5 && (vet === 0 ? time >= '09:00' && time < '14:00' : time >= '13:00' && time < '18:00');
@@ -34,7 +34,7 @@ layouts.calendario = () => {
     + panel(showing === 'Agenda' ? 'Citas de la semana' : 'Reservas',calendarView(showing,entries,start));
 };
 function calendarView(mode,entries,start) {
-  if (mode === 'Agenda') return table(['Fecha','Hora','Paciente','Profesional','Servicio','Estado','Acciones'],entries.filter((item) => item.date >= start && item.date <= shiftDate(start,6)).map((item) => [date(item.date),item.time,patient(item.patient).name,demo.staff[item.vet].name,item.service,status(item.status),action(`appointment|${item.id}`,'Ver cita')]));
+  if (mode === 'Agenda') return table(['Fecha','Hora','Paciente','Profesional','Servicio','Estado','Acciones'],entries.filter((item) => item.date >= start && item.date <= shiftDate(start,6)).map((item) => [date(item.date),item.time,esc(patient(item.patient).name),demo.staff[item.vet].name,item.service,status(item.status),action(`appointment|${item.id}`,'Ver cita')]));
   if (mode === 'Mes') {
     const monthStart = nextMonth(state.date,0);
     const origin = monday(monthStart);
@@ -50,22 +50,23 @@ function calendarView(mode,entries,start) {
       return `<div>${found.map(eventBlock).join('')}${availableVet ? `<button type="button" class="time-slot" title="${availableVet[1]}" aria-label="Nueva cita con ${availableVet[1]} el ${date(iso)} a las ${time}" data-action="appointment-slot|${iso}|${time}|${availableVet[0]}">Disponible</button>` : ''}</div>`;
     }).join('')}`).join('')}</div></div>`;
 }
-const petPhoto = (item) => `<img class="pet-photo" loading="lazy" src="${item.photo}" alt="Fotografía ilustrativa de ${item.name}"><div class="pet-placeholder" hidden>${icon('paw')}</div>`;
+const petPhoto = (item) => (item.photo ? `<img class="pet-photo" loading="lazy" src="${esc(item.photo)}" alt="Foto de ${esc(item.name)}">` : '')
+  + `<div class="pet-placeholder" aria-hidden="true" ${item.photo ? 'hidden' : ''}>${icon('paw')}</div>`;
 layouts.pacientes = () => head('Pacientes','Consulta el registro de mascotas y sus próximos controles.',link('clientes','Ver propietarios'))
   + toolsFor(search('Buscar mascota o propietario')+filter('species','Todas las especies',['Canina','Felina']))
   + patientCards();
 function patientCards() {
   const items = demo.patients.filter((item) => matches(item.name,owner(item.owner).name) && (!filters().species || filters().species === item.species));
-  return items.length ? `<div class="cards">${items.map((item) => `<article class="panel">${petPhoto(item)}${body(`<div class="row"><h2>${item.name}</h2>${pill(item.species)}</div><p>${item.age} · ${owner(item.owner).name}</p>${details([['Última consulta',date(item.seen)],['Próximo control',date(item.next)]])}${action(`patient|${item.id}`,'Abrir perfil','chevron')}`)}</article>`).join('')}</div>` : '<p class="empty">No hay mascotas que coincidan con la búsqueda.</p>';
+  return items.length ? `<div class="cards">${items.map((item) => `<article class="panel">${petPhoto(item)}${body(`<div class="row"><h2>${esc(item.name)}</h2>${pill(item.species)}</div><p>${item.age} · ${esc(owner(item.owner).name)}</p>${details([['Última consulta',date(item.seen)],['Próximo control',date(item.next)]])}${action(`patient|${item.id}`,'Abrir perfil','chevron')}`)}</article>`).join('')}</div>` : '<p class="empty">No hay mascotas que coincidan con la búsqueda.</p>';
 }
 layouts.clientes = () => head('Clientes','Consulta propietarios, datos de contacto ficticios y mascotas asociadas.',state.role !== 'Veterinario' ? action('owner-new','Registrar propietario','plus','primary') : '')
   + toolsFor(search('Buscar propietario, comuna o mascota'))
   + panel('Registro de propietarios',table(['Propietario','Comuna','Correo','Teléfono','Mascotas','Acciones'],demo.clients.filter((item) => matches(item.name,item.commune,...demo.patients.filter((pet) => pet.owner === item.id).map((pet) => pet.name))).map((item) => [
-    esc(item.name),esc(item.commune),esc(item.email),esc(item.phone),demo.patients.filter((pet) => pet.owner === item.id).map((pet) => pet.name).join(', ') || '—',action(`owner|${item.id}`,'Ver propietario')
+    esc(item.name),esc(item.commune),esc(item.email),esc(item.phone),demo.patients.filter((pet) => pet.owner === item.id).map((pet) => esc(pet.name)).join(', ') || '—',action(`owner|${item.id}`,'Ver propietario')
   ])));
 layouts.fichas = () => head('Fichas clínicas','Explora registros clínicos ficticios por paciente.')
   + toolsFor(search('Buscar paciente o propietario'))
-  + panel('Historial clínico',table(['Paciente','Propietario','Última consulta','Registro','Acciones'],demo.patients.filter((item) => matches(item.name,owner(item.owner).name)).map((item) => [item.name,owner(item.owner).name,date(item.seen),item.note,action(`patient|${item.id}|Historial clínico`,'Ver ficha')])));
+  + panel('Historial clínico',table(['Paciente','Propietario','Última consulta','Registro','Acciones'],demo.patients.filter((item) => matches(item.name,owner(item.owner).name)).map((item) => [esc(item.name),esc(owner(item.owner).name),date(item.seen),item.note || 'Sin registros',action(`patient|${item.id}|Historial clínico`,'Ver ficha')])));
 layouts.personal = () => head('Personal','Consulta el equipo ficticio y sus horarios de atención.',link('calendario','Ver agenda'))
   + panel('Equipo de la clínica',table(['Profesional','Función','Horario semanal'],demo.staff.map((item) => [item.name,item.role,item.hours])));
 const salesTotal = () => demo.sales.filter((item) => item.status === 'Pagado').reduce((sum,item) => sum+item.total,0);
@@ -91,6 +92,34 @@ layouts.finanzas = () => head('Finanzas y reportes','Consulta cifras financieras
 layouts.configuracion = () => head('Configuración','Consulta las preferencias de esta demostración.',action('roles','Cambiar rol','users','primary'))
   + panel('Preferencias de visualización',body(details([['Rol visual',state.role],['Idioma','Español (Chile)'],['Moneda','Peso chileno (CLP)'],['Formato de fecha','DD/MM/AAAA']])),link('login','Pantallas de acceso'));
 function auth(mode) {
-  const title = {login:'Inicio de sesión',registro:'Crear cuenta',recuperar:'Recuperar contraseña'}[mode];
-  return `<main class="auth" id="main"><div class="auth-brand"><a class="brand" href="#inicio"><span class="brand-mark">${icon('paw')}</span>VetManager</a><h1>Gestión veterinaria</h1><p>Explora una clínica de demostración con datos ficticios.</p></div><div class="auth-form"><section class="panel"><header class="panel-head"><h2>${title}</h2></header>${body(`<form data-form="auth"><p class="muted">Usa datos de ejemplo para recorrer la maqueta.</p>${mode === 'registro' ? '<label>Nombre de ejemplo<input name="name" required placeholder="Usuario de prueba" autocomplete="off"></label>' : ''}<label>Correo de ejemplo<input name="email" type="email" value="demo@example.test" required autocomplete="off"></label>${mode === 'recuperar' ? '' : `<label>Clave de ejemplo<input name="password" type="password" value="vet-demo" required autocomplete="off"></label><label>Rol de demostración<select name="role">${choose(roles,state.role)}</select></label>`}<button class="btn primary" type="submit">${mode === 'recuperar' ? 'Simular recuperación' : 'Entrar a la demostración'}</button></form><div class="auth-links"><a href="#login">Inicio de sesión</a><a href="#registro">Registro</a><a href="#recuperar">Recuperar contraseña</a><a href="#inicio">Volver al panel</a></div>`)}</section></div></main>`;
+  const title = {login:'Inicia sesión',registro:'Crea tu cuenta',recuperar:'Recuperar contraseña'}[mode];
+  const passwordField = (name,label,isNew) => `<div><label for="access-${name}">${label}</label><div class="access-password"><input id="access-${name}" name="${name}" type="password" autocomplete="${isNew ? 'new-password' : 'current-password'}" maxlength="128" ${isNew ? 'minlength="8" aria-describedby="access-password-hint"' : ''} required><button class="btn quiet" type="button" data-action="toggle-password|${name}" aria-controls="access-${name}" aria-label="Mostrar ${label.toLowerCase()}">Mostrar</button></div></div>`;
+  const emailField = '<label>Correo electrónico<input name="email" type="email" autocomplete="email" maxlength="254" required></label>';
+  const fields = {
+    login:emailField+passwordField('password','Contraseña',false),
+    registro:'<label>Nombre completo<input name="name" required autocomplete="name" maxlength="80"></label>'+emailField+passwordField('password','Contraseña',true)+'<small id="access-password-hint">Usa al menos 8 caracteres y una contraseña de prueba.</small>'+passwordField('confirm','Confirmar contraseña',true),
+    recuperar:emailField,
+  };
+  const labels = {login:'Iniciar sesión',registro:'Crear cuenta',recuperar:'Simular recuperación'};
+  return `<main class="reference-stage access-stage" id="main" tabindex="-1">
+    <section class="access-window" aria-labelledby="access-title">
+      <div class="access-brand"><span class="brand-mark">${icon('paw')}</span>VetManager</div>
+      <div class="access-body">
+        <h1 id="access-title">${title}</h1>
+        <p>${mode === 'recuperar' ? 'La recuperación es una simulación y no envía correos.' : 'Acceso local de prueba para el portal veterinario.'}</p>
+        <form data-form="auth" data-mode="${mode}">
+          ${fields[mode]}
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn primary access-submit" type="submit">${labels[mode]}${icon('chevron')}</button>
+        </form>
+        <nav class="auth-links" aria-label="Opciones de acceso">
+          ${mode !== 'login' ? '<a href="#login">Volver al acceso</a>' : '<a href="#registro">Crear cuenta</a><a href="#recuperar">Olvidé mi contraseña</a>'}
+        </nav>
+        ${mode === 'login' ? `<form class="access-demo" data-form="demo-access">
+          <label>Perfil de demostración<select name="role">${choose(roles,state.role)}</select></label>
+          <button class="btn access-submit" type="submit">Entrar a la demo${icon('chevron')}</button>
+        </form>` : ''}
+      </div>
+    </section>
+  </main>`;
 }
