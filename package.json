@@ -2,7 +2,8 @@
   "name": "vetmanager",
   "private": true,
   "scripts": {
-    "build": "esbuild portal.jsx --bundle --minify --legal-comments=eof --outfile=dist/portal.js && tailwindcss --input portal.css --output dist/portal.css --minify"
+    "build": "npx @tailwindcss/cli -i ./portal.css -o ./dist/portal.css --minify && esbuild portal.jsx --bundle --minify --legal-comments=none --outfile=dist/portal.js",
+    "dev": "esbuild portal.jsx --bundle --watch --outfile=dist/portal.js --servedir=."
   },
   "dependencies": {
     "lucide-react": "^1.89.0",
